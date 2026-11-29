@@ -1,6 +1,9 @@
 name: Publish container image
 
 # Publishes ghcr.io/wentthefox/hammertimebot (linux/amd64 + linux/arm64) on every push to main, like Fantastick.
+# Each architecture is built natively on its own runner (no qemu: the arm64 node-gyp compile was the slow part), pushed as
+# <sha7>-<arch>, then the `publish` job merges them into the sha-<7 hex> / sha-<40 hex> manifest lists that Image Updater follows.
+# On any other ref (a workflow_dispatch test run from a branch) the merged tags are test-<7 hex> / test-<40 hex> instead, which nothing deploys.
 # Every push gets sha-<7 hex> and sha-<40 hex>. There are no version tags and no `v*` git tags (`latest` is also pushed as a moving convenience tag; deployments pin sha-): the commit is
 # the version. (`mcp-v*` git tags belong to the MCP registry release, see publish-mcp.yml.)
 # Nothing secret is in the image (see .dockerignore).
@@ -18,30 +21,20 @@ permissions:
   packages: write
 
 jobs:
-  publish:
-    name: 'Publish to GHCR'
-    runs-on: ubuntu-latest
+  build:
+    name: 'Build ${{ matrix.arch }}'
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      # Every push to main is published as sha-<7 hex> (and the full sha-<40 hex>).
-      - name: Compute image tags
-        run: |
-          image="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
-          {
-            echo "TAGS<<EOF"
-            echo "${image}:sha-${GITHUB_SHA:0:7}"
-            echo "${image}:sha-${GITHUB_SHA}"
-            echo "${image}:latest"
-            echo "EOF"
-          } >> "$GITHUB_ENV"
-
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-        with:
-          platforms: arm64
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -51,13 +44,43 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # One multi-platform build: the tags are manifest lists, pushed only once both architectures are built.
+      - name: Compute image name and arch tag
+        run: |
+          echo "IMAGE=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+          echo "ARCH_TAG=${GITHUB_SHA:0:7}-${{ matrix.arch }}" >> "$GITHUB_ENV"
+
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           target: runtime
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/${{ matrix.arch }}
           push: true
-          tags: ${{ env.TAGS }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: ${{ env.IMAGE }}:${{ env.ARCH_TAG }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,scope=${{ matrix.arch }},mode=max
+
+  publish:
+    name: 'Publish multi-arch tags'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The tags are manifest lists, created only once both architectures are pushed. The 40-hex tag goes first,
+      # the 7-hex one (what Image Updater follows) last, so it never exists on a partial result.
+      - name: Merge per-arch images into multi-arch tags
+        run: |
+          image="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+          short="${GITHUB_SHA:0:7}"
+          if [ "$GITHUB_REF" = refs/heads/main ]; then prefix=sha; else prefix=test; fi
+          docker buildx imagetools create -t "$image:$prefix-$GITHUB_SHA" "$image:$short-amd64" "$image:$short-arm64"
+          if [ "$prefix" = sha ]; then docker buildx imagetools create -t "$image:latest" "$image:$prefix-$GITHUB_SHA"; fi
+          docker buildx imagetools create -t "$image:$prefix-$short" "$image:$prefix-$GITHUB_SHA"
+          docker buildx imagetools inspect "$image:$prefix-$short"

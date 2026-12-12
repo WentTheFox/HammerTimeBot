@@ -273,6 +273,10 @@
     "17968829": {
       "username": "ynpz",
       "avatarUrl": "https://crowdin-static.cf-downloads.crowdin.com/avatar/17968829/medium/ca9299f6ae1916ebdd38ab61202b37c7.jpg"
+    },
+    "18028479": {
+      "username": "luiscasimiro462-cpu",
+      "avatarUrl": "https://crowdin-static.cf-downloads.crowdin.com/avatar/18028479/medium/169a6b73b7b54d64e51371a29ef34706.png"
     }
   },
   "languages": {
@@ -333,7 +337,8 @@
     "es-419": {
       "translatorIds": [
         "14524626",
-        "15031111"
+        "15031111",
+        "18028479"
       ],
       "progress": {
         "approval": 98,

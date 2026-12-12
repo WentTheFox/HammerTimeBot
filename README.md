@@ -179,6 +179,7 @@ English and Hungarian translations have been included, so no translators will be
   - [Street Dog](https://crowdin.com/profile/streetdog.arg)
   - [Yareaj](https://github.com/Yareaj/)
 - 🇲🇽 Spanish, Latin America
+  - [luiscasimiro462-cpu](https://crowdin.com/profile/luiscasimiro462-cpu)
   - [MrCRACK](https://crowdin.com/profile/MrCRACK)
   - [Street Dog](https://crowdin.com/profile/streetdog.arg)
   - [Yareaj](https://github.com/Yareaj/)

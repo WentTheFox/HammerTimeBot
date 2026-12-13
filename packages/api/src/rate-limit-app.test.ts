@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
 import { createRateLimits, RateLimitConfig } from './rate-limit.js';
-import { DISCORD_USER_ID, FakeBackend, SERVICE_TOKEN, USER_TOKEN } from './testing/fake-backend.js';
+import { DISCORD_USER_ID, FakeBackend, HAMMER_USER_ID, SERVICE_TOKEN, USER_TOKEN } from './testing/fake-backend.js';
 
 const clock = { now: Date.parse('2022-04-24T12:22:33.000Z') };
 
@@ -116,6 +116,50 @@ describe('requests per key', () => {
       expect(response.status).toBe(200);
       expect(response.headers.get('RateLimit-Limit')).toBeNull();
     }
+  });
+});
+
+describe('requests per HammerTime account', () => {
+  const keyFor = (token: string, userId: string) =>
+    backend.keys.set(token, { kind: 'user', discordUserId: DISCORD_USER_ID, userId, scopes: ['settings:read'], keyId: token });
+
+  it('limits all keys of an account together, at the per-key limit times the former maximum key count', async () => {
+    const app = setup();
+    // 6 a minute per key with a burst of 3, so the account allows 60 a minute with a burst of 30 however many keys it has
+    for (let k = 1; k <= 11; k++) {
+      keyFor(`k${k}`, HAMMER_USER_ID);
+    }
+
+    let successes = 0;
+    let refused: Response | undefined;
+    for (let k = 1; k <= 11; k++) {
+      for (let i = 0; i < 3; i++) {
+        const response = await get(app, '/me', `k${k}`);
+        if (response.status === 200) {
+          successes++;
+        } else {
+          refused = response;
+        }
+      }
+    }
+
+    expect(successes).toBe(30);
+    expect(refused?.status).toBe(429);
+    expect(refused?.headers.get('RateLimit-Limit')).toBe('60');
+  });
+
+  it('does not limit keys of another account', async () => {
+    const app = setup();
+    for (let k = 1; k <= 11; k++) {
+      keyFor(`k${k}`, HAMMER_USER_ID);
+    }
+    for (let k = 1; k <= 11; k++) {
+      for (let i = 0; i < 3; i++) await get(app, '/me', `k${k}`);
+    }
+    keyFor('other-account-key', 'hammer-user-2');
+
+    expect((await get(app, '/me', 'other-account-key')).status).toBe(200);
+    expect((await get(app, '/me', 'k1')).status).toBe(429);
   });
 });
 

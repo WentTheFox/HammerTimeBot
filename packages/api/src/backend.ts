@@ -11,6 +11,8 @@ export interface KeyContext {
   /** A user key acts as the one Discord account it was created for, a service key (the bot) acts on behalf of whoever it names */
   kind: 'user' | 'service';
   discordUserId: string | null;
+  /** The HammerTime account a user key belongs to, used for the per-account rate limit. Null or absent for service keys, and absent when the backend predates reporting it */
+  userId?: string | null;
   scopes: string[];
   keyId: string;
 }

@@ -6,6 +6,8 @@ import { SettingsPatch, SettingsSchema } from './settings-schema.js';
 const KeyResponseSchema = z.object({
   kind: z.enum(['user', 'service']),
   discord_user_id: z.string().nullable(),
+  // Optional so validates from a Laravel version predating this field still parse; the account limit then just does not apply
+  user_id: z.string().nullable().optional(),
   scopes: z.array(z.string()),
   key_id: z.string(),
 });
@@ -38,7 +40,7 @@ export interface LaravelBackendOptions {
  * The Laravel app is the system of record for keys, settings and telemetry. This talks to its internal
  * endpoints, which are only reachable with the shared secret:
  *
- * - POST /internal/keys/validate {token} -> {kind, discord_user_id, scopes, key_id}, 401 for an unknown key
+ * - POST /internal/keys/validate {token} -> {kind, discord_user_id, user_id, scopes, key_id}, 401 for an unknown key
  * - GET|PATCH /internal/settings/{discordUserId} -> the settings (PATCH takes the patch, a null resets a setting)
  * - POST /internal/command-telemetry -> {executionNumber, privacyPolicyUrl, commandName, commandId}
  */
@@ -108,7 +110,7 @@ export class LaravelBackend implements Backend {
       return this.fail(response);
     }
     const key = await this.parse(response, KeyResponseSchema);
-    return { kind: key.kind, discordUserId: key.discord_user_id, scopes: key.scopes, keyId: key.key_id };
+    return { kind: key.kind, discordUserId: key.discord_user_id, userId: key.user_id ?? null, scopes: key.scopes, keyId: key.key_id };
   }
 
   async getSettings(discordUserId: string): Promise<SettingsValue> {

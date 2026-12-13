@@ -3,7 +3,7 @@ import { createApp } from './app.js';
 import { BackendError } from './backend.js';
 import { commandNames } from './generated/commands.js';
 import { commandResolvers } from './commands.js';
-import { DISCORD_USER_ID, FakeBackend, SERVICE_TOKEN, USER_TOKEN } from './testing/fake-backend.js';
+import { DISCORD_USER_ID, FakeBackend, HAMMER_USER_ID, SERVICE_TOKEN, USER_TOKEN } from './testing/fake-backend.js';
 
 const NOW = Date.parse('2022-04-24T12:22:33.000Z');
 const unixOf = (iso: string) => Date.parse(iso) / 1000;
@@ -96,6 +96,7 @@ describe('authentication', () => {
       keyId: 'key-1',
       kind: 'user',
       discordUserId: DISCORD_USER_ID,
+      userId: HAMMER_USER_ID,
       scopes: ['timestamps:create', 'settings:read', 'settings:write'],
     });
   });

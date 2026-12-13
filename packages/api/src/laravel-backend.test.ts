@@ -28,9 +28,14 @@ describe('LaravelBackend', () => {
 
   describe('validateKey', () => {
     it('maps the response', async () => {
-      const { backend, fetchMock } = setup(() => reply(200, { kind: 'user', discord_user_id: '1', scopes: ['settings:read'], key_id: 'k1' }));
-      expect(await backend.validateKey('tok')).toEqual({ kind: 'user', discordUserId: '1', scopes: ['settings:read'], keyId: 'k1' });
+      const { backend, fetchMock } = setup(() => reply(200, { kind: 'user', discord_user_id: '1', user_id: 'hammer-1', scopes: ['settings:read'], key_id: 'k1' }));
+      expect(await backend.validateKey('tok')).toEqual({ kind: 'user', discordUserId: '1', userId: 'hammer-1', scopes: ['settings:read'], keyId: 'k1' });
       expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({ token: 'tok' });
+    });
+
+    it('maps a response without a user id to null, so older Laravel versions still validate', async () => {
+      const { backend } = setup(() => reply(200, { kind: 'user', discord_user_id: '1', scopes: ['settings:read'], key_id: 'k1' }));
+      expect(await backend.validateKey('tok')).toEqual({ kind: 'user', discordUserId: '1', userId: null, scopes: ['settings:read'], keyId: 'k1' });
     });
 
     it('returns null for an unknown key', async () => {

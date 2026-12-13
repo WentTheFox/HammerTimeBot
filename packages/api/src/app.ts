@@ -202,8 +202,8 @@ export const createApp = ({ backend, now = Date.now, telemetryTimeoutMs = 1000, 
       responses: { 200: json(KeyInfoSchema, 'The key'), ...authResponsesWithoutScope },
     }),
     (c) => {
-      const { keyId, kind, discordUserId, scopes } = c.get('key');
-      return c.json({ keyId, kind, discordUserId, scopes }, 200);
+      const { keyId, kind, discordUserId, userId, scopes } = c.get('key');
+      return c.json({ keyId, kind, discordUserId, userId: userId ?? null, scopes }, 200);
     },
   );
 

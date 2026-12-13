@@ -148,6 +148,8 @@ export const rateLimitHeaders = (result: RateLimitResult): Record<string, string
 export interface RateLimits {
   /** Requests per API key, or per Discord account for the bot's service key */
   requests: Limiter;
+  /** Requests per HammerTime account across all of its user keys: the per-key limit times ACCOUNT_RATE_LIMIT_MULTIPLIER */
+  accountRequests: Limiter;
   /** Failed authentications per client address, so bad keys do not each cost a lookup */
   authFailures: Limiter;
   /** Where the client address comes from */
@@ -174,6 +176,12 @@ export interface RateLimitConfig {
 
 export const DEFAULT_REQUESTS_PER_MINUTE = 60;
 export const DEFAULT_AUTH_FAILURES_PER_MINUTE = 20;
+/**
+ * How many per-key limits one HammerTime account may use at once. This was the maximum number of API keys a
+ * user could have before the total key cap was removed, so the account limit (per-key limit times this) keeps
+ * the aggregate ceiling that cap used to provide, however many keys the account has.
+ */
+export const ACCOUNT_RATE_LIMIT_MULTIPLIER = 10;
 
 export const createRateLimits = ({
   requestsPerMinute = DEFAULT_REQUESTS_PER_MINUTE,
@@ -184,6 +192,11 @@ export const createRateLimits = ({
   limiterFactory = (_name, options) => new RateLimiter(options),
 }: RateLimitConfig = {}): RateLimits => ({
   requests: limiterFactory('requests', { perMinute: requestsPerMinute, burst: requestsBurst, now }),
+  accountRequests: limiterFactory('account-requests', {
+    perMinute: requestsPerMinute * ACCOUNT_RATE_LIMIT_MULTIPLIER,
+    burst: requestsBurst === undefined ? undefined : requestsBurst * ACCOUNT_RATE_LIMIT_MULTIPLIER,
+    now,
+  }),
   // As many failures at once as the limit says per minute, so "20 per minute" means 20 failures and then a wait
   authFailures: limiterFactory('auth-failures', { perMinute: authFailuresPerMinute, burst: authFailuresPerMinute, now }),
   clientIp: (request, socketAddress) => {

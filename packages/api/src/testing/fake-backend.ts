@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS = {
 export const USER_TOKEN = 'user-key';
 export const SERVICE_TOKEN = 'service-key';
 export const DISCORD_USER_ID = '175928847299117063';
+export const HAMMER_USER_ID = 'hammer-user-1';
 
 /** An in-memory stand-in for the Laravel app, with switches to simulate its failure modes */
 export class FakeBackend implements Backend {
@@ -41,8 +42,8 @@ export class FakeBackend implements Backend {
   readOnly = false;
 
   constructor() {
-    this.keys.set(USER_TOKEN, { kind: 'user', discordUserId: DISCORD_USER_ID, scopes: [...SCOPES], keyId: 'key-1' });
-    this.keys.set(SERVICE_TOKEN, { kind: 'service', discordUserId: null, scopes: ['timestamps:create'], keyId: 'bot' });
+    this.keys.set(USER_TOKEN, { kind: 'user', discordUserId: DISCORD_USER_ID, userId: HAMMER_USER_ID, scopes: [...SCOPES], keyId: 'key-1' });
+    this.keys.set(SERVICE_TOKEN, { kind: 'service', discordUserId: null, userId: null, scopes: ['timestamps:create'], keyId: 'bot' });
   }
 
   private assertWritable() {

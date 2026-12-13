@@ -80,9 +80,10 @@ export const KeyInfoSchema = z.object({
   keyId: z.string(),
   kind: z.enum(['user', 'service']),
   discordUserId: z.string().openapi({ description: 'The Discord account the key acts as' }),
+  userId: z.string().nullable().openapi({ description: 'The HammerTime account the key belongs to, null for the bot service key' }),
   scopes: z.array(z.string()),
 }).openapi('KeyInfo', {
-  example: { keyId: '42', kind: 'user', discordUserId: '140360880079503362', scopes: ['timestamps:create', 'settings:read', 'settings:write'] },
+  example: { keyId: '42', kind: 'user', discordUserId: '140360880079503362', userId: 'a1b2c3d4-0000-4000-8000-000000000042', scopes: ['timestamps:create', 'settings:read', 'settings:write'] },
 });
 
 export const HealthSchema = z.object({ status: z.literal('ok') }).openapi('Health');

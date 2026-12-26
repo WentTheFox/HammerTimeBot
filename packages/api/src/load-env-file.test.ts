@@ -41,7 +41,7 @@ describe('findPackageDir', () => {
   });
 
   it('is this package when asked from where this file is', () => {
-    expect(findPackageDir()).toMatch(/packages\/api$/);
+    expect(findPackageDir()).toMatch(/packages[\\/]api$/);
   });
 
   it('skips a package.json that belongs to something else', () => {

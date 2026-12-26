@@ -13,6 +13,15 @@ describe('snowflakeToUnix', () => {
     expect(snowflakeToUnix('0x1EB87C37A81FFF8')).toEqual(1453056441);
     expect(snowflakeToUnix('4194304')).toEqual(1420070400);
   });
+  it('should only read the first line of the input', () => {
+    expect(snowflakeToUnix('175928847299117063\nsome pasted text\nmore text')).toEqual(1462015105);
+    expect(snowflakeToUnix('\r\n175928847299117063\r\nsome pasted text')).toEqual(1462015105);
+  });
+  it('should keep everything after the first line out of the error', () => {
+    expect(() => snowflakeToUnix('invalid\nsomething private')).toThrow(/^Invalid snowflake "invalid"$/);
+    // An ID further down is not looked for
+    expect(() => snowflakeToUnix('some pasted text\n175928847299117063')).toThrow(SnowflakeError);
+  });
   it('should throw an error if the snowflake is not a number', () => {
     const invalidInput = ['invalid', '', '120312039NotANumber012021', 'one'];
     invalidInput.forEach(input => {

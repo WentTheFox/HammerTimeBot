@@ -1,4 +1,5 @@
 import { ChatInputCommandInteraction } from 'discord.js';
+import { firstLine } from '@went.tf/hammertime-core';
 import { UserInteractionContext } from '../types/bot-interaction.js';
 import { replyWithCommandError } from './command-error.js';
 import { commandsApi, CommandsApiClient, CommandsApiTimestamp } from './commands-api.js';
@@ -10,7 +11,10 @@ import { TelemetryResponse } from './add-telemetry-note-to-reply.js';
 const providedOptions = (interaction: ChatInputCommandInteraction): Record<string, unknown> =>
   Object.fromEntries(interaction.options.data
     .filter(option => option.value !== undefined && option.value !== null)
-    .map(option => [option.name, option.value]));
+    // A pasted ID may drag private text along, which must not leave this process
+    .map(option => [option.name, interaction.commandName === 'snowflake' && typeof option.value === 'string'
+      ? firstLine(option.value)
+      : option.value]));
 
 const telemetryOf = (body: CommandsApiTimestamp, settings: SettingsValue): TelemetryResponse | undefined | null => {
   if (!settings.telemetry) {

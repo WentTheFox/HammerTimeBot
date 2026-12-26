@@ -8,7 +8,7 @@ export * from './render.js';
 export * from './resolvers.js';
 export * from './settings.js';
 export * from './snowflake-error.js';
-export { default as snowflakeToUnix } from './snowflake.js';
+export { default as snowflakeToUnix, firstLine } from './snowflake.js';
 export * from './time-zone-aliases.js';
 export * from './time.js';
 export * from './timezone-error.js';

@@ -28,7 +28,7 @@
     "@discordjs/rest": "^2.6.1",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/sdk-node": "^0.300.0",
-    "@went.tf/discord-bot-framework": "^2.10.6",
+    "@went.tf/discord-bot-framework": "^2.11.1",
     "@went.tf/hammertime-core": "workspace:*",
     "ajv": "^8.20.0",
     "bufferutil": "^4.0.9",

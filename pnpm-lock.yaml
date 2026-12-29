@@ -194,8 +194,8 @@ importers:
         specifier: ^0.300.0
         version: 0.300.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
       '@went.tf/discord-bot-framework':
-        specifier: ^2.10.6
-        version: 2.10.6(@discordjs/rest@2.6.1)(discord-api-types@0.38.43)(discord.js@14.26.2(bufferutil@4.1.0)(utf-8-validate@6.0.6))(i18next-fs-backend@2.6.8)(i18next@25.10.5(typescript@5.9.3))
+        specifier: ^2.11.1
+        version: 2.11.1(@discordjs/rest@2.6.1)(discord-api-types@0.38.43)(discord.js@14.26.2(bufferutil@4.1.0)(utf-8-validate@6.0.6))(i18next-fs-backend@2.6.8)(i18next@25.10.5(typescript@5.9.3))
       '@went.tf/hammertime-core':
         specifier: workspace:*
         version: link:packages/core
@@ -349,8 +349,8 @@ importers:
         specifier: ^24.10.13
         version: 24.12.0
       '@went.tf/discord-bot-framework':
-        specifier: ^2.10.6
-        version: 2.10.6(@discordjs/rest@2.6.1)(discord-api-types@0.38.43)(discord.js@14.26.2(bufferutil@4.1.0)(utf-8-validate@6.0.6))(i18next-fs-backend@2.6.8)(i18next@25.10.5(typescript@5.9.3))
+        specifier: ^2.11.1
+        version: 2.11.1(@discordjs/rest@2.6.1)(discord-api-types@0.38.43)(discord.js@14.26.2(bufferutil@4.1.0)(utf-8-validate@6.0.6))(i18next-fs-backend@2.6.8)(i18next@25.10.5(typescript@5.9.3))
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
@@ -1390,8 +1390,8 @@ packages:
     resolution: {integrity: sha512-Xfe6rpCTxSxfbswi/W/Pz7zp1WWSNn4A0eW4mLkQUewCrXXtMj31lCg+iQyTkh/CkusZSq9eDflu7tjEDXUY6g==}
     engines: {node: '>=v14.0.0', npm: '>=7.0.0'}
 
-  '@went.tf/discord-bot-framework@2.10.6':
-    resolution: {integrity: sha512-eXVurLcACTDS/V+rZnOZRlekGFvMUxoSVJv3qMVcQ12sl9d2GG2d3ATInU78XxOvu1/KvE/qbuFXlQ0et0zLXg==}
+  '@went.tf/discord-bot-framework@2.11.1':
+    resolution: {integrity: sha512-iO/zOQOCW4NcPdI8zJ4KCm3QY0XqOd8sYGvRXFzbY4OCBLl8qx16vwZpxASpb1xPTbbD9Y6HCHILkdZ20V09SA==}
     engines: {node: 24.x, pnpm: '>=11'}
     peerDependencies:
       '@discordjs/rest': ^2.6.1
@@ -1399,7 +1399,7 @@ packages:
       '@prisma/client': ^7.0.0
       discord-api-types: ^0.38.43
       discord.js: ^14.26.2
-      i18next: ^25.8.6
+      i18next: ^25.8.6 || ^26.3.4
       i18next-fs-backend: ^2.6.1
     peerDependenciesMeta:
       '@prisma/adapter-pg':
@@ -4689,7 +4689,7 @@ snapshots:
 
   '@vladfrangu/async_event_emitter@2.4.7': {}
 
-  '@went.tf/discord-bot-framework@2.10.6(@discordjs/rest@2.6.1)(discord-api-types@0.38.43)(discord.js@14.26.2(bufferutil@4.1.0)(utf-8-validate@6.0.6))(i18next-fs-backend@2.6.8)(i18next@25.10.5(typescript@5.9.3))':
+  '@went.tf/discord-bot-framework@2.11.1(@discordjs/rest@2.6.1)(discord-api-types@0.38.43)(discord.js@14.26.2(bufferutil@4.1.0)(utf-8-validate@6.0.6))(i18next-fs-backend@2.6.8)(i18next@25.10.5(typescript@5.9.3))':
     dependencies:
       '@discordjs/rest': 2.6.1
       ajv: 8.20.0
